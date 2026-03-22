@@ -12,6 +12,24 @@ public class UserConstants
      */
     public static final String SYS_USER = "SYS_USER";
 
+    /** 系统用户类型 */
+    public static final String USER_TYPE_SYSTEM = "00";
+
+    /** 学员用户类型 */
+    public static final String USER_TYPE_STUDENT = "01";
+
+    /** 教练用户类型 */
+    public static final String USER_TYPE_COACH = "02";
+
+    /** 学员资料类型（tr_user_profile） */
+    public static final String PROFILE_USER_TYPE_STUDENT = "1";
+
+    /** 教练资料类型（tr_user_profile） */
+    public static final String PROFILE_USER_TYPE_COACH = "2";
+
+    /** 待审核状态（教练注册） */
+    public static final String USER_STATUS_PENDING = "2";
+
     /** 正常状态 */
     public static final String NORMAL = "0";
 

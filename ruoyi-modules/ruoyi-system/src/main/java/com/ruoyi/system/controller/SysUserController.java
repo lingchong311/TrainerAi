@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import com.ruoyi.common.core.constant.UserConstants;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.text.Convert;
 import com.ruoyi.common.core.utils.DateUtils;
@@ -145,6 +146,15 @@ public class SysUserController extends BaseController
     public R<Boolean> register(@RequestBody SysUser sysUser)
     {
         String username = sysUser.getUserName();
+        if (StringUtils.isBlank(sysUser.getUserType()))
+        {
+            sysUser.setUserType(UserConstants.USER_TYPE_STUDENT);
+        }
+        if (!UserConstants.USER_TYPE_STUDENT.equals(sysUser.getUserType())
+                && !UserConstants.USER_TYPE_COACH.equals(sysUser.getUserType()))
+        {
+            return R.fail("不支持的注册用户类型");
+        }
         if (!("true".equals(configService.selectConfigByKey("sys.account.registerUser"))))
         {
             return R.fail("当前系统没有开启注册功能！");
@@ -153,7 +163,31 @@ public class SysUserController extends BaseController
         {
             return R.fail("保存用户'" + username + "'失败，注册账号已存在");
         }
+        if (UserConstants.USER_TYPE_COACH.equals(sysUser.getUserType()))
+        {
+            // 教练账号注册后进入待审核态，审批通过前不可登录。
+            sysUser.setStatus(UserConstants.USER_STATUS_PENDING);
+        }
         return R.ok(userService.registerUser(sysUser));
+    }
+
+    /**
+     * 保存教练资质文件地址
+     */
+    @InnerAuth
+    @PostMapping("/coach/certificate")
+    public R<Boolean> updateCoachCertificate(@RequestBody SysUser sysUser)
+    {
+        if (StringUtils.isBlank(sysUser.getUserName()) || StringUtils.isBlank(sysUser.getCertificate()))
+        {
+            return R.fail("用户名和资质文件地址不能为空");
+        }
+        boolean updated = userService.updateCoachCertificateByUserName(sysUser.getUserName(), sysUser.getCertificate());
+        if (!updated)
+        {
+            return R.fail("保存教练资质失败，请先完成教练注册");
+        }
+        return R.ok(true);
     }
 
     /**

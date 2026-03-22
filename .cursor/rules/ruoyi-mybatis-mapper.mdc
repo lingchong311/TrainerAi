@@ -1,0 +1,14 @@
+---
+description: MyBatis Mapper XML 书写规范（与若依现有 Mapper 一致）
+globs: "**/*Mapper.xml"
+alwaysApply: false
+---
+
+# Mapper XML
+
+- **根元素**：`mapper` 的 `namespace` 必须为对应 **Mapper 接口全限定名**（如 `com.ruoyi.system.mapper.SysUserMapper`）。
+- **别名**：`resultMap` / `parameterType` 使用与项目一致的短类型名（如 `SysUser`），依赖各模块 MyBatis 别名配置，不要随意改成长包名除非模块内已统一。
+- **命名**：`resultMap` id、`<sql id>`、语句 id 与 **Java Mapper 接口方法名**一致，便于绑定。
+- **列与属性**：表字段 **snake_case**，实体 **camelCase**；`property` / `column` 对齐现有 `SysUserMapper.xml` 一类文件的列对齐风格。
+- **SQL**：复杂列表查询用 `<sql id="...">` 抽取公共片段；注意与 `@DataScope` 等拼接片段兼容时，保持与现有语句相同的表别名约定。
+- **可读性**：动态 SQL 分支较多时，用简短中文 XML 注释说明分支业务含义（与项目中文注释习惯一致）。

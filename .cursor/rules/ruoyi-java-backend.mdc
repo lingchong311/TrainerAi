@@ -1,0 +1,18 @@
+---
+description: Java / Spring 代码风格与规范（与若依现有代码一致）
+globs: "**/*.java"
+alwaysApply: false
+---
+
+# Java 风格
+
+- **大括号**：类与方法使用 **Allman 风格**——左花括号单独占一行（与 `BaseController`、`SysUserServiceImpl` 一致）。
+- **缩进**：**4 个空格**；编码 **UTF-8**。
+- **类注释**：`/** ... */`，**中文**简述职责；保留 `@author ruoyi`（或与文件原有 author 一致）。
+- **公共 API**：对外 Service / Controller 方法使用 Javadoc，含 `@param` / `@return`（中文），与生成代码风格一致。
+- **依赖注入**：沿用本仓库习惯——**字段 `@Autowired`**；不要擅自全项目改为构造器注入。
+- **日志**：Service 等常用 `private static final Logger log = LoggerFactory.getLogger(X.class)`；继承 `BaseController` 的类使用父类 `protected final Logger logger`。
+- **事务**：写操作使用 `@Transactional(rollbackFor = Exception.class)`。
+- **返回与异常**：Web 层配合 `AjaxResult`、`TableDataInfo`、`BaseController` 分页方法；业务异常使用 `com.ruoyi.common.core.exception.ServiceException` 等现有类型。
+- **工具类**：优先 `com.ruoyi.common.core.utils.StringUtils`、`DateUtils` 等 common 工具，与现有 import 一致。
+- **安全与权限**：权限使用 `@RequiresPermissions`；操作日志使用 `@com.ruoyi.common.log.annotation.Log`；数据权限使用 `@DataScope`（按需，与现有 Mapper SQL 配套）。

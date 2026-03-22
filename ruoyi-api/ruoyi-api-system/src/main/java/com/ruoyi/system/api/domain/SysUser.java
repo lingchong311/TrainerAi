@@ -38,6 +38,9 @@ public class SysUser extends BaseEntity
     @Excel(name = "用户名称")
     private String nickName;
 
+    /** 用户类型（00系统用户 01学员 02教练） */
+    private String userType;
+
     /** 用户邮箱 */
     @Excel(name = "用户邮箱")
     private String email;
@@ -52,6 +55,9 @@ public class SysUser extends BaseEntity
 
     /** 用户头像 */
     private String avatar;
+
+    /** 教练资质文件地址（用于注册时透传，不落sys_user） */
+    private String certificate;
 
     /** 密码 */
     private String password;
@@ -140,6 +146,16 @@ public class SysUser extends BaseEntity
         this.nickName = nickName;
     }
 
+    public String getUserType()
+    {
+        return userType;
+    }
+
+    public void setUserType(String userType)
+    {
+        this.userType = userType;
+    }
+
     @Xss(message = "用户账号不能包含脚本字符")
     @NotBlank(message = "用户账号不能为空")
     @Size(min = 0, max = 30, message = "用户账号长度不能超过30个字符")
@@ -194,6 +210,16 @@ public class SysUser extends BaseEntity
     public void setAvatar(String avatar)
     {
         this.avatar = avatar;
+    }
+
+    public String getCertificate()
+    {
+        return certificate;
+    }
+
+    public void setCertificate(String certificate)
+    {
+        this.certificate = certificate;
     }
 
     public String getPassword()
@@ -313,10 +339,12 @@ public class SysUser extends BaseEntity
             .append("deptId", getDeptId())
             .append("userName", getUserName())
             .append("nickName", getNickName())
+            .append("userType", getUserType())
             .append("email", getEmail())
             .append("phonenumber", getPhonenumber())
             .append("sex", getSex())
             .append("avatar", getAvatar())
+            .append("certificate", getCertificate())
             .append("password", getPassword())
             .append("status", getStatus())
             .append("delFlag", getDelFlag())

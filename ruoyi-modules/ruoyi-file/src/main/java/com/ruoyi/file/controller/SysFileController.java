@@ -5,12 +5,16 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import com.ruoyi.common.core.constant.SecurityConstants;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.core.utils.file.FileUtils;
 import com.ruoyi.file.service.ISysFileService;
+import com.ruoyi.system.api.RemoteUserService;
+import com.ruoyi.system.api.domain.SysUser;
 import com.ruoyi.system.api.domain.SysFile;
 
 /**
@@ -25,6 +29,9 @@ public class SysFileController
 
     @Autowired
     private ISysFileService sysFileService;
+
+    @Autowired
+    private RemoteUserService remoteUserService;
 
     /**
      * 文件上传请求
@@ -44,6 +51,41 @@ public class SysFileController
         catch (Exception e)
         {
             log.error("上传文件失败", e);
+            return R.fail(e.getMessage());
+        }
+    }
+
+    /**
+     * 教练资质上传并回写用户扩展信息
+     */
+    @PostMapping("coach/certificate/upload")
+    public R<SysFile> uploadCoachCertificate(@RequestParam("userName") String userName,
+            @RequestParam("file") MultipartFile file)
+    {
+        if (StringUtils.isBlank(userName))
+        {
+            return R.fail("用户名不能为空");
+        }
+        try
+        {
+            String url = sysFileService.uploadFile(file);
+            SysUser sysUser = new SysUser();
+            sysUser.setUserName(userName);
+            sysUser.setCertificate(url);
+            R<Boolean> updateResult = remoteUserService.updateCoachCertificate(sysUser, SecurityConstants.INNER);
+            if (R.FAIL == updateResult.getCode() || !Boolean.TRUE.equals(updateResult.getData()))
+            {
+                sysFileService.deleteFile(url);
+                return R.fail(updateResult.getMsg());
+            }
+            SysFile sysFile = new SysFile();
+            sysFile.setName(FileUtils.getName(url));
+            sysFile.setUrl(url);
+            return R.ok(sysFile);
+        }
+        catch (Exception e)
+        {
+            log.error("上传教练资质失败", e);
             return R.fail(e.getMessage());
         }
     }

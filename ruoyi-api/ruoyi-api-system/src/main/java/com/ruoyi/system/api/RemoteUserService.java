@@ -51,4 +51,14 @@ public interface RemoteUserService
      */
     @PutMapping("/user/recordlogin")
     public R<Boolean> recordUserLogin(@RequestBody SysUser sysUser, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
+
+    /**
+     * 保存教练资质文件地址
+     *
+     * @param sysUser 用户信息（包含用户名和资质文件地址）
+     * @param source 请求来源
+     * @return 结果
+     */
+    @PostMapping("/user/coach/certificate")
+    public R<Boolean> updateCoachCertificate(@RequestBody SysUser sysUser, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
 }

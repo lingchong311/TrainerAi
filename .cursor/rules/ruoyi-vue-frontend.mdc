@@ -1,0 +1,13 @@
+---
+description: ruoyi-ui 前端（Vue 2 + Element UI）风格约定
+globs: "**/ruoyi-ui/**/*.vue,**/ruoyi-ui/**/*.js"
+alwaysApply: false
+---
+
+# 前端（ruoyi-ui）
+
+- 遵循 **`ruoyi-ui/.editorconfig`**：**2 空格**缩进、UTF-8、LF、去除行尾空格。
+- **Vue 2**：沿用现有页面的 **Options API**（`export default { ... }`）、与 **Element UI** 组件用法一致；不要随意引入 Composition API 除非该目录已有先例。
+- **API 调用**：通过现有 `src/api` 封装与 `request` 实例发起请求，保持与列表页、表单页相同的错误与 `msg` 处理模式。
+- **命名与结构**：与同级页面文件命名、目录划分（views、components、layout）保持一致。
+- **注释**：仅对非直观的业务分支、权限与路由耦合处加简短说明；避免整段模板逐行注释。

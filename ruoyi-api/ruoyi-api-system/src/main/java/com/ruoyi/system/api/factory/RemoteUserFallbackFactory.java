@@ -42,6 +42,12 @@ public class RemoteUserFallbackFactory implements FallbackFactory<RemoteUserServ
             {
                 return R.fail("记录用户登录信息失败:" + throwable.getMessage());
             }
+
+            @Override
+            public R<Boolean> updateCoachCertificate(SysUser sysUser, String source)
+            {
+                return R.fail("保存教练资质失败:" + throwable.getMessage());
+            }
         };
     }
 }

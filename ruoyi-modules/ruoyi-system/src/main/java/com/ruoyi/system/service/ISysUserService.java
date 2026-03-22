@@ -121,6 +121,15 @@ public interface ISysUserService
     public boolean registerUser(SysUser user);
 
     /**
+     * 按用户名更新教练资质文件地址
+     *
+     * @param userName 用户名
+     * @param certificate 资质文件地址
+     * @return 结果
+     */
+    public boolean updateCoachCertificateByUserName(String userName, String certificate);
+
+    /**
      * 修改用户信息
      * 
      * @param user 用户信息

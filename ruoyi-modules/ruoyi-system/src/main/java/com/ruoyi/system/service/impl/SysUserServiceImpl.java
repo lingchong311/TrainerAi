@@ -22,11 +22,13 @@ import com.ruoyi.system.api.domain.SysUser;
 import com.ruoyi.system.domain.SysPost;
 import com.ruoyi.system.domain.SysUserPost;
 import com.ruoyi.system.domain.SysUserRole;
+import com.ruoyi.system.domain.TrUserProfile;
 import com.ruoyi.system.mapper.SysPostMapper;
 import com.ruoyi.system.mapper.SysRoleMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.mapper.SysUserPostMapper;
 import com.ruoyi.system.mapper.SysUserRoleMapper;
+import com.ruoyi.system.mapper.TrUserProfileMapper;
 import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysUserService;
@@ -55,6 +57,9 @@ public class SysUserServiceImpl implements ISysUserService
 
     @Autowired
     private SysUserPostMapper userPostMapper;
+
+    @Autowired
+    private TrUserProfileMapper userProfileMapper;
 
     @Autowired
     private ISysConfigService configService;
@@ -276,9 +281,46 @@ public class SysUserServiceImpl implements ISysUserService
      * @return 结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean registerUser(SysUser user)
     {
-        return userMapper.insertUser(user) > 0;
+        int rows = userMapper.insertUser(user);
+        if (rows <= 0)
+        {
+            return false;
+        }
+        if (UserConstants.USER_TYPE_STUDENT.equals(user.getUserType())
+                || UserConstants.USER_TYPE_COACH.equals(user.getUserType()))
+        {
+            TrUserProfile userProfile = new TrUserProfile();
+            userProfile.setUserId(user.getUserId());
+            // sys_user 使用 01/02 区分角色，tr_user_profile 约定使用 1/2 存储类型
+            userProfile.setUserType(UserConstants.USER_TYPE_STUDENT.equals(user.getUserType())
+                    ? UserConstants.PROFILE_USER_TYPE_STUDENT
+                    : UserConstants.PROFILE_USER_TYPE_COACH);
+            userProfile.setNickname(StringUtils.isNotEmpty(user.getNickName()) ? user.getNickName() : user.getUserName());
+            userProfile.setCertificate(user.getCertificate());
+            return userProfileMapper.insertUserProfile(userProfile) > 0;
+        }
+        return true;
+    }
+
+    @Override
+    public boolean updateCoachCertificateByUserName(String userName, String certificate)
+    {
+        SysUser user = userMapper.selectUserByUserName(userName);
+        if (StringUtils.isNull(user))
+        {
+            throw new ServiceException("用户不存在");
+        }
+        if (!UserConstants.USER_TYPE_COACH.equals(user.getUserType()))
+        {
+            throw new ServiceException("仅教练账号可上传资质");
+        }
+        TrUserProfile userProfile = new TrUserProfile();
+        userProfile.setUserId(user.getUserId());
+        userProfile.setCertificate(certificate);
+        return userProfileMapper.updateCoachCertificate(userProfile) > 0;
     }
 
     /**

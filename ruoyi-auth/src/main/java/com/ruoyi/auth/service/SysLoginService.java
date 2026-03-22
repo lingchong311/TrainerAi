@@ -91,6 +91,11 @@ public class SysLoginService
             recordLogService.recordLogininfor(username, Constants.LOGIN_FAIL, "用户已停用，请联系管理员");
             throw new ServiceException("对不起，您的账号：" + username + " 已停用");
         }
+        if (UserConstants.USER_STATUS_PENDING.equals(user.getStatus()))
+        {
+            recordLogService.recordLogininfor(username, Constants.LOGIN_FAIL, "教练账号待审核，暂不可登录");
+            throw new ServiceException("对不起，您的账号：" + username + " 正在审核中，请等待管理员审批");
+        }
         passwordService.validate(user, password);
         recordLogService.recordLogininfor(username, Constants.LOGIN_SUCCESS, "登录成功");
         recordLoginInfo(user.getUserId());
@@ -121,7 +126,7 @@ public class SysLoginService
     /**
      * 注册
      */
-    public void register(String username, String password)
+    public void register(String username, String password, String userType)
     {
         // 用户名或密码为空 错误
         if (StringUtils.isAnyBlank(username, password))
@@ -139,10 +144,22 @@ public class SysLoginService
             throw new ServiceException("密码长度必须在5到20个字符之间");
         }
 
+        String registerUserType = StringUtils.isBlank(userType) ? UserConstants.USER_TYPE_STUDENT : userType;
+        if (!UserConstants.USER_TYPE_STUDENT.equals(registerUserType)
+                && !UserConstants.USER_TYPE_COACH.equals(registerUserType))
+        {
+            throw new ServiceException("不支持的注册用户类型");
+        }
+
         // 注册用户信息
         SysUser sysUser = new SysUser();
         sysUser.setUserName(username);
         sysUser.setNickName(username);
+        sysUser.setUserType(registerUserType);
+        if (UserConstants.USER_TYPE_COACH.equals(registerUserType))
+        {
+            sysUser.setStatus(UserConstants.USER_STATUS_PENDING);
+        }
         sysUser.setPwdUpdateDate(DateUtils.getNowDate());
         sysUser.setPassword(SecurityUtils.encryptPassword(password));
         R<?> registerResult = remoteUserService.registerUserInfo(sysUser, SecurityConstants.INNER);

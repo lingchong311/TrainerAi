@@ -1,0 +1,12 @@
+---
+description: RuoYi-Cloud 技术栈与模块边界（全局）
+alwaysApply: true
+---
+
+# 项目上下文
+
+- **版本**：RuoYi-Cloud 3.6.7；**Java 8**；**Spring Boot 2.7.x**、**Spring Cloud 2021**、**Spring Cloud Alibaba 2021**；**Nacos** 配置与注册。
+- **后端**：`ruoyi-auth`、`ruoyi-gateway`、`ruoyi-modules/*`、`ruoyi-common/*`、`ruoyi-api/*`、`ruoyi-visual/*`；包名根为 `com.ruoyi`。
+- **前端**：`ruoyi-ui`，**Vue 2.6** + **Element UI 2.x** + **Vuex / Vue Router**；`ruoyi-ui/.editorconfig` 约定 **2 空格**、UTF-8、LF。
+- **持久层**：MyBatis XML 位于各模块 `src/main/resources/mapper/**`；JSON 常用 **Fastjson2**；分页 **PageHelper**。
+- 新增代码须与现有模块分层一致（Controller → Service → Mapper），并复用 `ruoyi-common` 已有工具与异常类型，避免重复造轮子。

@@ -64,7 +64,10 @@ create table tr_exercise_record
     actual_weight     decimal(8, 2) null comment '实际使用重量',
     actual_duration   int           null comment '实际用时(分钟)',
     performance_score int           null comment '表现评分(1-10)',
-    notes             varchar(500)  null comment '备注'
+    notes             varchar(500)  null comment '备注',
+    version           int default 0 null comment '乐观锁版本号',
+    update_by         varchar(64)   null comment '最后更新者',
+    update_time       datetime      null comment '最后更新时间'
 )
     comment '训练项目执行记录表';
 

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.training.mapper.TrTrainingRecordMapper">
+
+    <resultMap type="com.ruoyi.training.domain.TrTrainingRecord" id="RecordResult">
+        <id     property="id"           column="id"            />
+        <result property="planId"       column="plan_id"       />
+        <result property="studentId"    column="student_id"    />
+        <result property="trainingDate" column="training_date" />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"      column="end_time"      />
+        <result property="duration"     column="duration"      />
+        <result property="status"       column="status"        />
+        <result property="feeling"      column="feeling"       />
+        <result property="energyLevel"  column="energy_level"  />
+        <result property="createTime"   column="create_time"   />
+        <result property="planName"     column="plan_name"     />
+        <result property="studentName"  column="student_name"  />
+    </resultMap>
+
+    <sql id="selectRecordVo">
+        select r.id, r.plan_id, r.student_id, r.training_date, r.start_time, r.end_time,
+               r.duration, r.status, r.feeling, r.energy_level, r.create_time,
+               p.plan_name, u.user_name as student_name
+        from tr_training_record r
+        left join tr_training_plan p on r.plan_id = p.id
+        left join sys_user u on r.student_id = u.user_id
+    </sql>
+
+    <select id="selectById" parameterType="Long" resultMap="RecordResult">
+        <include refid="selectRecordVo"/>
+        where r.id = #{id}
+    </select>
+
+    <select id="selectList" parameterType="com.ruoyi.training.domain.TrTrainingRecord" resultMap="RecordResult">
+        <include refid="selectRecordVo"/>
+        <where>
+            <if test="planId != null">and r.plan_id = #{planId}</if>
+            <if test="studentId != null">and r.student_id = #{studentId}</if>
+            <if test="status != null and status != ''">and r.status = #{status}</if>
+        </where>
+        order by r.create_time desc
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.training.domain.TrTrainingRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into tr_training_record(plan_id, student_id, training_date, start_time, status, create_time)
+        values (#{planId}, #{studentId}, #{trainingDate}, #{startTime}, #{status}, sysdate())
+    </insert>
+
+    <update id="update" parameterType="com.ruoyi.training.domain.TrTrainingRecord">
+        update tr_training_record
+        <set>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="feeling != null">feeling = #{feeling},</if>
+            <if test="energyLevel != null">energy_level = #{energyLevel},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        update tr_training_record set status = #{status} where id = #{id}
+    </update>
+
+</mapper>

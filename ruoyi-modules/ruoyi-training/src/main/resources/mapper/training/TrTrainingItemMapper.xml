@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.training.mapper.TrTrainingItemMapper">
+
+    <resultMap type="com.ruoyi.training.domain.TrTrainingItem" id="ItemResult">
+        <id     property="id"            column="id"            />
+        <result property="planId"        column="plan_id"       />
+        <result property="exerciseName"  column="exercise_name" />
+        <result property="exerciseType"  column="exercise_type" />
+        <result property="targetMuscle"  column="target_muscle" />
+        <result property="sets"          column="sets"          />
+        <result property="reps"          column="reps"          />
+        <result property="weight"        column="weight"        />
+        <result property="duration"      column="duration"      />
+        <result property="restTime"      column="rest_time"     />
+        <result property="sortOrder"     column="sort_order"    />
+        <result property="notes"         column="notes"         />
+    </resultMap>
+
+    <select id="selectByPlanId" parameterType="Long" resultMap="ItemResult">
+        select id, plan_id, exercise_name, exercise_type, target_muscle,
+               sets, reps, weight, duration, rest_time, sort_order, notes
+        from tr_training_item
+        where plan_id = #{planId}
+        order by sort_order
+    </select>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into tr_training_item(plan_id, exercise_name, exercise_type, target_muscle,
+                                     sets, reps, weight, duration, rest_time, sort_order, notes)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.planId}, #{item.exerciseName}, #{item.exerciseType}, #{item.targetMuscle},
+             #{item.sets}, #{item.reps}, #{item.weight}, #{item.duration},
+             #{item.restTime}, #{item.sortOrder}, #{item.notes})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByPlanId" parameterType="Long">
+        delete from tr_training_item where plan_id = #{planId}
+    </delete>
+
+</mapper>

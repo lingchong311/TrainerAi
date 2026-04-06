@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.training.mapper.TrExerciseRecordMapper">
+
+    <resultMap type="com.ruoyi.training.domain.TrExerciseRecord" id="ExRecordResult">
+        <id     property="id"               column="id"                />
+        <result property="recordId"         column="record_id"         />
+        <result property="itemId"           column="item_id"           />
+        <result property="exerciseName"     column="exercise_name"     />
+        <result property="actualSets"       column="actual_sets"       />
+        <result property="actualReps"       column="actual_reps"       />
+        <result property="actualWeight"     column="actual_weight"     />
+        <result property="actualDuration"   column="actual_duration"   />
+        <result property="performanceScore" column="performance_score" />
+        <result property="notes"            column="notes"             />
+        <result property="version"          column="version"           />
+        <result property="updateBy"         column="update_by"         />
+        <result property="updateTime"       column="update_time"       />
+    </resultMap>
+
+    <select id="selectById" parameterType="Long" resultMap="ExRecordResult">
+        select * from tr_exercise_record where id = #{id}
+    </select>
+
+    <select id="selectByRecordId" parameterType="Long" resultMap="ExRecordResult">
+        select * from tr_exercise_record where record_id = #{recordId} order by id
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.training.domain.TrExerciseRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into tr_exercise_record(record_id, item_id, exercise_name,
+            actual_sets, actual_reps, actual_weight, actual_duration,
+            performance_score, notes, version, update_by, update_time)
+        values (#{recordId}, #{itemId}, #{exerciseName},
+            #{actualSets}, #{actualReps}, #{actualWeight}, #{actualDuration},
+            #{performanceScore}, #{notes}, 0, #{updateBy}, sysdate())
+    </insert>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into tr_exercise_record(record_id, item_id, exercise_name, version)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.recordId}, #{item.itemId}, #{item.exerciseName}, 0)
+        </foreach>
+    </insert>
+
+    <!-- 乐观锁更新：version 必须匹配才能成功 -->
+    <update id="updateWithVersion" parameterType="com.ruoyi.training.domain.TrExerciseRecord">
+        update tr_exercise_record
+        set actual_sets = #{actualSets},
+            actual_reps = #{actualReps},
+            actual_weight = #{actualWeight},
+            actual_duration = #{actualDuration},
+            performance_score = #{performanceScore},
+            notes = #{notes},
+            version = version + 1,
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where id = #{id} and version = #{version}
+    </update>
+
+</mapper>

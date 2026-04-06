@@ -305,6 +305,50 @@ public class SysUserServiceImpl implements ISysUserService
         return true;
     }
 
+    /**
+     * 审批通过教练：status 从待审核(2)改为正常(0)
+     */
+    @Override
+    public int approveCoach(Long userId)
+    {
+        SysUser user = userMapper.selectUserById(userId);
+        if (StringUtils.isNull(user))
+        {
+            throw new ServiceException("用户不存在");
+        }
+        if (!UserConstants.USER_TYPE_COACH.equals(user.getUserType()))
+        {
+            throw new ServiceException("该用户不是教练账号，无法审批");
+        }
+        if (!UserConstants.USER_STATUS_PENDING.equals(user.getStatus()))
+        {
+            throw new ServiceException("该教练当前状态不是待审核，无法审批");
+        }
+        return userMapper.updateUserStatus(userId, UserConstants.NORMAL);
+    }
+
+    /**
+     * 审批拒绝教练：status 从待审核(2)改为停用(1)
+     */
+    @Override
+    public int rejectCoach(Long userId)
+    {
+        SysUser user = userMapper.selectUserById(userId);
+        if (StringUtils.isNull(user))
+        {
+            throw new ServiceException("用户不存在");
+        }
+        if (!UserConstants.USER_TYPE_COACH.equals(user.getUserType()))
+        {
+            throw new ServiceException("该用户不是教练账号，无法操作");
+        }
+        if (!UserConstants.USER_STATUS_PENDING.equals(user.getStatus()))
+        {
+            throw new ServiceException("该教练当前状态不是待审核，无法拒绝");
+        }
+        return userMapper.updateUserStatus(userId, UserConstants.USER_DISABLE);
+    }
+
     @Override
     public boolean updateCoachCertificateByUserName(String userName, String certificate)
     {

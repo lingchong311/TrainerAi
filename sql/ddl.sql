@@ -164,22 +164,10 @@ create table tr_user_profile
     birth_date       date          null comment '出生日期',
     height           decimal(5, 2) null comment '身高(cm)',
     weight           decimal(5, 2) null comment '体重(kg)',
-    experience_years int           null comment '训练年限'
+    experience_years int           null comment '训练年限',
+    certificate      varchar(256)  null comment '教练资质'
 )
     comment '用户扩展信息表';
-create table tr_user_profile
-(
-    user_id          bigint        not null comment '用户ID，关联sys_user'
-        primary key,
-    user_type        char          null comment '用户类型：1-学员，2-教练',
-    nickname         varchar(50)   null comment '昵称',
-    avatar           varchar(255)  null comment '头像',
-    gender           char          null comment '性别',
-    birth_date       date          null comment '出生日期',
-    height           decimal(5, 2) null comment '身高(cm)',
-    weight           decimal(5, 2) null comment '体重(kg)',
-    experience_years int           null comment '训练年限'
-)
-    comment '用户扩展信息表';
+
 
 

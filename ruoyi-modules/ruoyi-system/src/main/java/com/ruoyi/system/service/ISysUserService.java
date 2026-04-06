@@ -220,4 +220,20 @@ public interface ISysUserService
      * @return 结果
      */
     public String importUser(List<SysUser> userList, Boolean isUpdateSupport, String operName);
+
+    /**
+     * 审批通过教练
+     *
+     * @param userId 教练用户ID
+     * @return 结果
+     */
+    public int approveCoach(Long userId);
+
+    /**
+     * 审批拒绝教练
+     *
+     * @param userId 教练用户ID
+     * @return 结果
+     */
+    public int rejectCoach(Long userId);
 }

@@ -191,6 +191,28 @@ public class SysUserController extends BaseController
     }
 
     /**
+     * 审批通过教练
+     */
+    @RequiresPermissions("system:user:edit")
+    @Log(title = "教练审批", businessType = BusinessType.UPDATE)
+    @PutMapping("/coach/approve/{userId}")
+    public AjaxResult approveCoach(@PathVariable("userId") Long userId)
+    {
+        return toAjax(userService.approveCoach(userId));
+    }
+
+    /**
+     * 审批拒绝教练
+     */
+    @RequiresPermissions("system:user:edit")
+    @Log(title = "教练审批", businessType = BusinessType.UPDATE)
+    @PutMapping("/coach/reject/{userId}")
+    public AjaxResult rejectCoach(@PathVariable("userId") Long userId)
+    {
+        return toAjax(userService.rejectCoach(userId));
+    }
+
+    /**
      *记录用户登录IP地址和登录时间
      */
     @InnerAuth

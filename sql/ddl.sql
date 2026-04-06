@@ -21,12 +21,14 @@ create table tr_coach_student
 (
     id          bigint auto_increment
         primary key,
-    coach_id    bigint           not null comment '教练ID',
-    student_id  bigint           not null comment '学员ID',
-    status      char default '0' null comment '状态：0-正常，1-已解除',
+    coach_id    bigint           not null comment '教练ID（关联sys_user.user_id）',
+    student_id  bigint           not null comment '学员ID（关联sys_user.user_id）',
+    request_by  bigint           not null comment '发起方用户ID',
+    status      char default '0' null comment '状态：0-待确认，1-正常，2-已拒绝，3-已解除',
     start_date  datetime         null comment '开始指导日期',
     end_date    datetime         null comment '结束指导日期',
     create_time datetime         null comment '创建时间',
+    update_time datetime         null comment '更新时间',
     constraint uk_coach_student
         unique (coach_id, student_id)
 )
